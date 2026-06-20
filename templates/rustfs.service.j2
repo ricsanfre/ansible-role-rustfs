@@ -44,6 +44,7 @@ ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
 RestrictRealtime=true
+ReadWritePaths={{ rustfs_log_dir }}
 
 # Logging
 StandardOutput=append:{{ rustfs_log_dir }}/rustfs.log
