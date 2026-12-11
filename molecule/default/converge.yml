@@ -7,5 +7,33 @@
     - role: ricsanfre.rustfs
       rustfs_root_user: "rustfsadmin"
       rustfs_root_password: "rustfsadmin"
+      # Exercises the region binding: the server must advertise eu-west-1 and
+      # `rc mb --region eu-west-1` must be accepted (a mismatch fails with
+      # InvalidLocationConstraint).
+      rustfs_region: "eu-west-1"
       rustfs_buckets:
         - name: test-bucket
+
+  post_tasks:
+    - name: Read the rustfs server env file
+      ansible.builtin.slurp:
+        src: /etc/rustfs/rustfs.conf
+      register: _rustfs_envfile
+
+    - name: Assert the configured region is rendered in the env file
+      ansible.builtin.assert:
+        that:
+          - "'RUSTFS_REGION=\"eu-west-1\"' in (_rustfs_envfile.content | b64decode)"
+        fail_msg: "RUSTFS_REGION is missing from the rendered env file"
+        success_msg: "RUSTFS_REGION is rendered"
+
+    - name: Assert the bucket was created
+      ansible.builtin.command: "{{ rustfs_client_bin }} ls {{ rustfs_alias }}"
+      register: _bucket_list
+      changed_when: false
+
+    - name: Check test-bucket is listed
+      ansible.builtin.assert:
+        that:
+          - "'test-bucket' in _bucket_list.stdout"
+        fail_msg: "test-bucket was not created"
