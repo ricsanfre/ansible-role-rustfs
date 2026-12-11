@@ -29,6 +29,12 @@ rustfs_server_port: "9000"
 rustfs_console_port: "9001"
 rustfs_server_addr: ""
 
+# rustfs S3 site region (RUSTFS_REGION)
+# Empty keeps the RustFS default (us-east-1) and renders no line in the env file.
+# Set it when clients send a CreateBucket LocationConstraint, which the server
+# validates against this value.
+rustfs_region: ""
+
 # Enable web console
 rustfs_console_enable: true
 

@@ -68,6 +68,21 @@ rustfs_console_port: "9001"
 rustfs_server_addr: ""
 ```
 
+### S3 region
+
+Region advertised by the server (`RUSTFS_REGION`). Leave empty to keep the
+RustFS default (`us-east-1`); the variable then renders nothing in the env file.
+Set it when S3 clients send a `CreateBucket` location constraint — the server
+validates that constraint against this value and rejects a mismatch with
+`InvalidLocationConstraint`.
+
+```yaml
+rustfs_region: ""
+```
+
+It is also passed to `rc mb --region` when the role creates the buckets in
+`rustfs_buckets`.
+
 ### Credentials
 
 Admin (root) user credentials for the RustFS server:

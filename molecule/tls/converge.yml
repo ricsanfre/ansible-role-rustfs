@@ -28,3 +28,16 @@
       rustfs_validate_certificate: false
       rustfs_buckets:
         - name: bucket1
+
+  post_tasks:
+    - name: Read the rustfs server env file
+      ansible.builtin.slurp:
+        src: /etc/rustfs/rustfs.conf
+      register: _rustfs_envfile
+
+    - name: Assert no region is rendered when rustfs_region is unset
+      ansible.builtin.assert:
+        that:
+          - "'RUSTFS_REGION' not in (_rustfs_envfile.content | b64decode)"
+        fail_msg: "RUSTFS_REGION must not be rendered when rustfs_region is empty"
+        success_msg: "Default (no region) leaves the env file unchanged"

@@ -30,7 +30,10 @@
     - "'Added' not in alias_command.stdout"
 
 - name: Create rustfs buckets
-  ansible.builtin.command: "{{ rustfs_client_bin }} mb {{ rustfs_alias }}/{{ item.name }}"
+  ansible.builtin.command: >-
+    {{ rustfs_client_bin }} mb
+    {{ ('--region ' ~ rustfs_region) if rustfs_region | length > 0 else '' }}
+    {{ rustfs_alias }}/{{ item.name }}
   register: bucket_command
   changed_when: false
   failed_when:
